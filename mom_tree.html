@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дерево для мамы с Днём Рождения!</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+            font-family: 'Georgia', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #2E8B57;
+            margin-top: 20px;
+            text-shadow: 1px 1px 2px white;
+            text-align: center;
+        }
+
+        #tree-container {
+            position: relative;
+            width: 100%;
+            height: 80vh;
+        }
+
+        /* Стили для холма */
+        .hill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 30%;
+            background: #7CFC00;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            z-index: 1;
+        }
+
+        /* Стили для анимированного дерева */
+        #growing-tree {
+            position: absolute;
+            bottom: 30%; /* Растет из холма */
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .branch {
+            position: absolute;
+            background: #8B4513; /* Цвет ветки */
+            transform-origin: bottom center;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 0;
+            height: 0;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .leaf:hover {
+            transform: scale(1.2);
+        }
+
+        .message {
+            position: absolute;
+            background: rgba(255, 255, 240, 0.95);
+            border: 1px solid #2E8B57;
+            border-radius: 10px;
+            padding: 10px 15px;
+            max-width: 200px;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.2);
+            z-index: 10;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+        }
+
+        #instruction {
+            position: absolute;
+            bottom: 10px;
+            color: #555;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h1>Мама, это дерево выросло специально для тебя!</h1>
+    <div id="tree-container">
+        <div class="hill"></div>
+        <div id="growing-tree"></div>
+        <div id="instruction">Нажми на листик, чтобы прочитать пожелание</div>
+    </div>
+
+    <script>
+        // Массив с поздравлениями для мамы (ЗАМЕНИ ИХ НА СВОИ!)
+        const messages = [
+            "Мама, я тебя очень люблю! Ты — самый главный человек в моей жизни.",
+            "С Днём Рождения! Желаю тебе здоровья, бесконечного счастья и улыбок каждый день.",
+            "Спасибо за твоё терпение, поддержку и тепло. Ты — лучшая мама на свете!",
+            "Пусть все твои мечты сбываются, а каждый новый день приносит радость.",
+            "Ты моя путеводная звезда. Я всегда стараюсь для тебя!",
+            "Желаю тебе путешествий, уютных вечеров и приятных сюрпризов.",
+            "Ты выглядишь потрясающе в любом возрасте! С тобой не страшно ничто."
+        ];
+
+        const treeContainer = document.getElementById('growing-tree');
+        let leafIdCounter = 0;
+
+        // Функция рисования ветки (рекурсивная)
+        function drawBranch(startX, startY, length, angle, depth, parentElement) {
+            if (depth === 0) return;
+
+            const endX = startX + length * Math.cos(angle);
+            const endY = startY + length * Math.sin(angle);
+
+            // Создаем элемент ветки
+            const branchDiv = document.createElement('div');
+            branchDiv.className = 'branch';
+            const branchWidth = depth * 2; // Толщина ветки зависит от глубины
+
+            // Стилизация ветки
+            branchDiv.style.width = `${length}px`;
+            branchDiv.style.height = `${branchWidth}px`;
+            branchDiv.style.left = `${startX}px`;
+            branchDiv.style.bottom = `${startY}px`;
+            branchDiv.style.transform = `rotate(${angle * 180 / Math.PI - 90}deg)`;
+
+            parentElement.appendChild(branchDiv);
+
+            // Анимация роста ветки
+            branchDiv.style.width = '0px';
+            setTimeout(() => {
+                branchDiv.style.transition = `width ${depth * 0.5}s ease-out`;
+                branchDiv.style.width = `${length}px`;
+            }, 100);
+
+            // Если это последний уровень веток (глубина 1), добавляем листья
+            if (depth === 1) {
+                addLeaf(endX, endY, parentElement);
+            }
+
+            // Рекурсивно рисуем дочерние ветки
+            setTimeout(() => {
+                const numChildren = Math.floor(Math.random() * 2) + 2; // 2-3 дочерних ветки
+                for (let i = 0; i < numChildren; i++) {
+                    const newLength = length * (0.6 + Math.random() * 0.2);
+                    const newAngle = angle + (Math.random() - 0.5) * 1.5; // Отклонение
+                    drawBranch(endX, endY, newLength, newAngle, depth - 1, parentElement);
+                }
+            }, depth * 500); // Задержка для анимации
+        }
+
+        // Функция добавления листа с сообщением
+        function addLeaf(x, y, parentElement) {
+            const leaf = document.createElement('div');
+            leaf.className = 'leaf';
+            leaf.id = `leaf-${leafIdCounter++}`;
+
+            // Создаем треугольный лист с помощью CSS
+            const leafSize = 20 + Math.random() * 15;
+            leaf.style.borderLeft = `${leafSize/2}px solid transparent`;
+            leaf.style.borderRight = `${leafSize/2}px solid transparent`;
+            leaf.style.borderBottom = `${leafSize}px solid hsl(${120 + Math.random()*30}, 70%, 40%)`; // Случайный зеленый
+
+            leaf.style.left = `${x - leafSize/2}px`;
+            leaf.style.bottom = `${y - leafSize/2}px`;
+
+            // Случайное сообщение для этого листа
+            const messageIndex = Math.floor(Math.random() * messages.length);
+            const message = messages[messageIndex];
+
+            // Создаем всплывающее окно с сообщением
+            const messagePopup = document.createElement('div');
+            messagePopup.className = 'message';
+            messagePopup.id = `msg-${leaf.id}`;
+            messagePopup.innerHTML = message;
+            document.body.appendChild(messagePopup);
+
+            // Обработчик клика по листу
+            leaf.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // Скрываем все другие сообщения
+                document.querySelectorAll('.message').forEach(msg => msg.style.display = 'none');
+                // Показываем текущее
+                messagePopup.style.display = 'block';
+                messagePopup.style.left = `${x + 20}px`;
+                messagePopup.style.bottom = `${window.innerHeight - y + 20}px`;
+            });
+
+            parentElement.appendChild(leaf);
+
+            // Анимация появления листа
+            leaf.style.transform = 'scale(0)';
+            setTimeout(() => {
+                leaf.style.transition = 'transform 0.8s ease-out';
+                leaf.style.transform = 'scale(1)';
+            }, 300);
+        }
+
+        // Скрываем сообщение при клике на пустое место
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.message').forEach(msg => msg.style.display = 'none');
+        });
+
+        // Запускаем рост дерева после загрузки страницы
+        window.onload = function() {
+            // Рисуем ствол дерева (главную ветку)
+            const startX = 0;
+            const startY = 0;
+            const trunkLength = 120;
+            const initialAngle = -Math.PI / 2; // Растет вверх
+
+            drawBranch(startX, startY, trunkLength, initialAngle, 4, treeContainer);
+        };
+    </script>
+</body>
+</html>
